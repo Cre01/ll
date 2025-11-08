@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For Roro — A Small Hug</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1: #fff5f7;
+      --bg-2: #ffeef6;
+      --accent: #ff7fb5;
+      --accent-2: #ff5891;
+      --muted: #6b5868;
+      --glass: rgba(255,255,255,0.6);
+      --card-shadow: 0 10px 30px rgba(105,65,90,0.12);
+    }
+
+    html,body{height:100%;margin:0;font-family:Poppins,system-ui,Segoe UI,Arial;background:linear-gradient(120deg,var(--bg-1),var(--bg-2));}
+    .wrap{min-height:100%;display:grid;place-items:center;padding:28px}
+
+    .card{
+      width:min(920px,96%);
+      background:linear-gradient(180deg,rgba(255,255,255,0.8),rgba(255,255,255,0.7));
+      border-radius:20px;padding:28px;box-shadow:var(--card-shadow);position:relative;overflow:hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .top-row{display:flex;gap:18px;align-items:center}
+    .avatar{width:84px;height:84px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:white;font-weight:700;font-size:32px;font-family:Dancing Script}
+
+    h1{margin:0;font-family:Dancing Script,serif;font-size:36px;color:var(--accent-2)}
+    p.lead{color:var(--muted);margin-top:6px}
+
+    .content{display:flex;gap:28px;margin-top:18px;align-items:flex-start}
+    .left{flex:1}
+    .right{width:320px}
+
+    .card-text{
+      background:linear-gradient(180deg,transparent,rgba(255,255,255,0.5));padding:20px;border-radius:12px;border:1px solid rgba(255,255,255,0.6);
+    }
+
+    .line{opacity:0;transform:translateY(8px);transition:all 420ms cubic-bezier(.2,.9,.2,1);margin:10px 0;color:var(--muted);font-size:16px}
+    .line.show{opacity:1;transform:none}
+
+    .controls{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:10px 14px;border-radius:12px;border:none;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(255,90,150,0.2);transition:transform .15s}
+    .btn:hover{transform:scale(1.04)}
+    .btn.ghost{background:transparent;color:var(--accent-2);border:1px solid rgba(255,90,150,0.12)}
+
+    .vol-wrap{display:flex;flex-direction:column;gap:8px}
+    .vol-label{font-size:12px;color:var(--muted);}
+    .vol{appearance:none;width:160px;height:6px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent-2));outline:none}
+    .note{font-size:13px;color:var(--muted);margin-top:10px}
+
+    /* floating hearts */
+    .hearts{position:absolute;inset:0;pointer-events:none}
+    .heart{position:absolute;width:22px;height:22px;transform:translate(-50%,-50%) rotate(45deg);background:var(--accent);border-radius:4px 4px 0 0;opacity:0}
+    .heart:after,.heart:before{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:var(--accent)}
+    .heart:before{top:-11px;left:0}
+    .heart:after{left:11px;top:0}
+
+    /* burst animation */
+    @keyframes floatUp{
+      0%{opacity:1;transform:translate(-50%,0) scale(1) rotate(45deg)}
+      100%{opacity:0;transform:translate(-50%,-220px) scale(1.6) rotate(45deg)}
+    }
+
+    /* subtle paper texture */
+    .bg-dots{position:absolute;right:-10%;bottom:-10%;width:420px;height:420px;background:radial-gradient(circle at 20% 20%, rgba(255,255,255,0.5) 1px, transparent 1px), radial-gradient(circle at 80% 80%, rgba(255,255,255,0.35) 1px, transparent 1px);opacity:0.6;filter:blur(2px)}
+
+    .status{margin-top:12px;font-size:13px;color:var(--muted)}
+
+    @media (max-width:720px){
+      .content{flex-direction:column}
+      .right{width:100%}
+    }
+
+    /* small visual pulse when music plays */
+    .hearts.playing { filter: drop-shadow(0 0 18px rgba(255,120,150,0.35)); transition:filter 250ms; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main">
+      <div class="hearts" id="hearts"></div>
+      <div class="bg-dots"></div>
+
+      <div class="top-row">
+        <div class="avatar">R</div>
+        <div>
+          <h1>For Roro — A Small Hug</h1>
+          <p class="lead">A little space where you can breathe, cry, smile — and always remember you’re not alone.</p>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="left">
+          <div class="card-text">
+            <p class="line" id="l1">Wallah, I can feel how heavy today felt for you. It's okay to let the tears come — they don't mean you're weak, they mean you're human.</p>
+            <p class="line" id="l2">I wish I could be there to hold you right now. Even if we're apart, I want you to know I'm right here with you — listening, not judging, and caring.</p>
+            <p class="line" id="l3">You don't have to fix anything. Take your time. Breathe. Let me be the shoulder, the quiet place, or the silly distraction — whatever you need in the moment.</p>
+            <p class="line" id="l4">You matter so much to me. Your feelings are real and important — and whenever you're ready, I'm here.</p>
+            <p class="line" id="l5">If you want to talk about your sister, or about anything at all, I'll stay. If you want silence, that's okay too — I won't go anywhere.</p>
+            <div class="note line" id="l6">(Press "Hug" for a little surprise.)</div>
+
+            <div class="controls">
+              <button class="btn" id="hugBtn">Give a hug 🤍</button>
+              <button class="btn ghost" id="calmBtn">Stay with me</button>
+              <button class="btn" id="playBtn">Play Music 🎶</button>
+              <button class="btn ghost" id="loadBtn">Load song (pick file)</button>
+
+              <div style="margin-left:auto" class="vol-wrap">
+                <div class="vol-label">Volume</div>
+                <input id="vol" class="vol" type="range" min="0" max="1" step="0.01" value="0.30">
+              </div>
+            </div>
+
+            <div class="status" id="status">Audio status: trying default file <strong>d4vd - Sleep Well [Official Music Video].mp3</strong>. If it doesn't load click <em>Load song</em>.</div>
+
+            <!-- hidden file input for manual selection -->
+            <input id="filePicker" type="file" accept="audio/*" style="display:none">
+
+            <!-- audio element (source will be set to exact filename you have) -->
+            <audio id="audio" loop preload="metadata">
+              <source id="audSource" src="d4vd - sleep well " type="audio/mpeg">
+              Your browser does not support the audio element.
+            </audio>
+
+          </div>
+        </div>
+
+        <div class="right">
+          <div style="background:linear-gradient(180deg,rgba(255,255,255,0.65),rgba(255,255,255,0.55));padding:18px;border-radius:12px;border:1px solid rgba(255,90,150,0.06)">
+            <div style="font-weight:600;color:var(--accent-2);margin-bottom:8px">A little poem</div>
+            <div style="color:var(--muted);line-height:1.5">
+              <em>Close your eyes — breathe slow,</em><br>
+              <em>Let the small moments gently hold you so,</em><br>
+              <em>I'm here, no rush, no loud demands,</em><br>
+              <em>Just a steady, patient pair of hands.</em>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // reveal lines with pacing
+    const lines = ["l1","l2","l3","l4","l5","l6"];
+    lines.forEach((id,i)=> setTimeout(()=>document.getElementById(id).classList.add('show'), 450 + i*450) );
+
+    // hearts generator for background
+    const hearts = document.getElementById('hearts');
+    function createHeart() {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      // random start position around lower area
+      h.style.left = (10 + Math.random()*80) + '%';
+      h.style.top  = (65 + Math.random()*30) + '%';
+      h.style.animation = 'floatUp ' + (1.6 + Math.random()*1.2) + 's cubic-bezier(.2,.8,.2,1) forwards';
+      hearts.appendChild(h);
+      setTimeout(()=> h.remove(), 2000);
+    }
+    setInterval(createHeart, 350);
+
+    // burst hearts around button when hug pressed
+    function burst(x,y,count=9){
+      for(let i=0;i<count;i++){
+        const h = document.createElement('div');
+        h.className='heart';
+        const left = x + (Math.random()*160 - 80);
+        const top = y + (Math.random()*40 - 20);
+        h.style.left = left + 'px';
+        h.style.top = top + 'px';
+        h.style.background = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+        h.style.animation = 'floatUp 1600ms cubic-bezier(.2,.8,.2,1) forwards';
+        hearts.appendChild(h);
+        setTimeout(()=>h.remove(),1800);
+      }
+    }
+
+    // hug / calm buttons behavior
+    document.getElementById('hugBtn').addEventListener('click', (e)=>{
+      const rect = e.target.getBoundingClientRect();
+      const cx = rect.left + rect.width/2;
+      const cy = rect.top + rect.height/2;
+      const parentRect = hearts.getBoundingClientRect();
+      burst(cx - parentRect.left, cy - parentRect.top, 12);
+
+      const extra = ["I wish I could hug you in person.", "Until then, these words and this little corner are for you."];
+      extra.forEach((t)=>{
+        const p = document.createElement('p');
+        p.className='line show';
+        p.style.marginTop='8px';
+        p.style.fontWeight='600';
+        p.textContent = t;
+        document.querySelector('.card-text').appendChild(p);
+      });
+
+      e.target.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:420,iterations:1});
+    });
+
+    document.getElementById('calmBtn').addEventListener('click', ()=>{
+      const p = document.createElement('p');
+      p.className='line show';
+      p.style.marginTop='10px';
+      p.textContent = "I'll stay right here — no rush, no questions. Just you.";
+      document.querySelector('.card-text').appendChild(p);
+    });
+
+    // AUDIO: robust play-on-click + load fallback and file picker
+    const audio = document.getElementById('audio');
+    const audSource = document.getElementById('audSource');
+    const playBtn = document.getElementById('playBtn');
+    const loadBtn = document.getElementById('loadBtn');
+    const filePicker = document.getElementById('filePicker');
+    const status = document.getElementById('status');
+    const vol = document.getElementById('vol');
+
+    let isPlaying = false;
+    let readyToPlay = false;
+
+    function setStatus(txt, color){
+      status.innerHTML = 'Audio status: ' + txt;
+      status.style.color = color || '';
+    }
+
+    // attempt to load default file (exact filename must match)
+    function tryDefault(){
+      const src = audSource.getAttribute('src') || '';
+      if(!src){
+        setStatus('No default source set. Click Load song or drop the mp3 in the folder.', 'red');
+        readyToPlay = false;
+        return;
+      }
+      setStatus('Trying to load "' + src + '" ...');
+      audio.load();
+      // event handlers:
+      const onCan = () => {
+        readyToPlay = true;
+        setStatus('Loaded "' + src + '". Click Play to start.', 'green');
+        audio.removeEventListener('canplaythrough', onCan);
+      };
+      const onErr = () => {
+        readyToPlay = false;
+        setStatus('Could not load "' + src + '". Click Load song to pick the file manually.', 'red');
+        audio.removeEventListener('error', onErr);
+      };
+      audio.addEventListener('canplaythrough', onCan);
+      audio.addEventListener('error', onErr);
+    }
+
+    tryDefault(); // run initial attempt
+
+    // file picker to manually pick file if default not found or if you prefer
+    loadBtn.addEventListener('click', ()=> filePicker.click());
+    filePicker.addEventListener('change', (e)=>{
+      const f = e.target.files && e.target.files[0];
+      if(!f) return;
+      const url = URL.createObjectURL(f);
+      audSource.src = url;
+      audio.load();
+      audio.addEventListener('canplaythrough', function onCan(){
+        readyToPlay = true;
+        setStatus('Loaded selected file: ' + f.name, 'green');
+        audio.removeEventListener('canplaythrough', onCan);
+      });
+      audio.addEventListener('error', function onErr(){
+        readyToPlay = false;
+        setStatus('Selected file could not play. Try a different mp3.', 'red');
+        audio.removeEventListener('error', onErr);
+      });
+    });
+
+    // Play / Pause logic (user gesture required)
+    playBtn.addEventListener('click', async ()=>{
+      if(!readyToPlay){
+        setStatus('No playable audio loaded. Click Load song or place the mp3 in the same folder and refresh.', 'red');
+        return;
+      }
+      try {
+        if(!isPlaying){
+          await audio.play(); // user click => allowed
+          isPlaying = true;
+          playBtn.textContent = 'Pause Music ⏸️';
+        } else {
+          audio.pause();
+          isPlaying = false;
+          playBtn.textContent = 'Play Music 🎶';
+        }
+      } catch(err){
+        console.error('Playback error', err);
+        setStatus('Playback failed. Try Load song and pick the mp3 manually.', 'red');
+      }
+    });
+
+    // volume control
+    vol.addEventListener('input', ()=> audio.volume = vol.value);
+    audio.volume = vol.value;
+
+    // make hearts visually pulse while music plays
+    audio.addEventListener('play', ()=> hearts.classList.add('playing'));
+    audio.addEventListener('pause', ()=> hearts.classList.remove('playing'));
+
+    // drag-and-drop onto the card (drop mp3 to load)
+    const card = document.querySelector('.card');
+    card.addEventListener('dragover', (ev)=>{ ev.preventDefault(); card.style.opacity=0.95; });
+    card.addEventListener('dragleave', ()=>{ card.style.opacity=1; });
+    card.addEventListener('drop', (ev)=>{
+      ev.preventDefault(); card.style.opacity=1;
+      const file = ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if(file && file.type.startsWith('audio')){
+        const src = URL.createObjectURL(file);
+        audSource.src = src;
+        audio.load();
+        audio.addEventListener('canplaythrough', function onCan(){
+          readyToPlay = true;
+          setStatus('Loaded dropped file: ' + file.name, 'green');
+          audio.removeEventListener('canplaythrough', onCan);
+        });
+        audio.addEventListener('error', function onErr(){
+          readyToPlay = false;
+          setStatus('Dropped file could not play. Try another mp3.', 'red');
+          audio.removeEventListener('error', onErr);
+        });
+      }
+    });
+
+    // accessibility: allow Enter on hug button
+    document.getElementById('hugBtn').addEventListener('keydown', (e)=>{ if(e.key==='Enter') e.target.click(); });
+
+  </script>
+</body>
+</html>
